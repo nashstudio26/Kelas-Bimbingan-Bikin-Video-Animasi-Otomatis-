@@ -141,6 +141,23 @@
       -webkit-box-decoration-break: clone;
       animation: stabiloSweep 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
     }
+
+    /* Efek gelombang halus keluar untuk floating button WhatsApp */
+    @keyframes waRipple {
+      0% { transform: scale(1); opacity: 0.45; }
+      100% { transform: scale(1.65); opacity: 0; }
+    }
+    .wa-float-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      border: 1.5px solid rgba(227, 143, 101, 0.65);
+      pointer-events: none;
+      animation: waRipple 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+    .wa-float-ring-delay {
+      animation-delay: 1.2s;
+    }
   </style>
 </head>
 <body class="bg-bgBase text-textMain min-h-screen antialiased selection:bg-peach/30 selection:text-textMain">
@@ -188,16 +205,28 @@
           di HP, biarkan AI bekerja, videomu jadi dalam &plusmn;10 menit.
         </p>
 
-        <a href="https://lynk.id/naashh/89184e0r7pdz/checkout?type=detail&token=.eJyrVipILErMLVayUoqOVdJRKslMzk4tgXOTMlPiC4oyk1OBAgZAfmFJJZCfn6JkZaijVJxaXJwJZCqB9OWXJObAlcIFSvMySyD80pLceLhV1bVKtQA9XSbt.aydgkA.htZx-TYhNjxyl1nItPVvMnS6FDc"
-           target="_blank"
-           rel="noopener noreferrer"
-           class="inline-flex items-center justify-center gap-2.5 bg-peach hover:bg-peachHover active:scale-[0.98] text-textDark font-bold text-[15px] px-7 py-3.5 rounded-full transition-all duration-150 shadow-[0_8px_28px_rgba(227,143,101,0.22)]">
-          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M5 12h14"/>
-            <path d="m12 5 7 7-7 7"/>
-          </svg>
-          Ambil Akses Kelas
-        </a>
+        <div class="flex flex-col items-center gap-3">
+          <a href="https://lynk.id/naashh/89184e0r7pdz/checkout?type=detail&token=.eJyrVipILErMLVayUoqOVdJRKslMzk4tgXOTMlPiC4oyk1OBAgZAfmFJJZCfn6JkZaijVJxaXJwJZCqB9OWXJObAlcIFSvMySyD80pLceLhV1bVKtQA9XSbt.aydgkA.htZx-TYhNjxyl1nItPVvMnS6FDc"
+             target="_blank"
+             rel="noopener noreferrer"
+             class="inline-flex items-center justify-center gap-2.5 bg-peach hover:bg-peachHover active:scale-[0.98] text-textDark font-bold text-[15px] px-7 py-3.5 rounded-full transition-all duration-150 shadow-[0_8px_28px_rgba(227,143,101,0.22)]">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14"/>
+              <path d="m12 5 7 7-7 7"/>
+            </svg>
+            Ambil Akses Kelas
+          </a>
+
+          <button type="button"
+                  id="scrollToGalleryBtn"
+                  class="inline-flex items-center justify-center gap-2 bg-cardSurface/90 hover:bg-cardBorder/60 active:scale-[0.98] border border-cardBorder text-textMain font-semibold text-[14px] px-6 py-2.5 rounded-full transition-all duration-150 cursor-pointer">
+            Lihat Contoh Video
+            <svg class="w-3.5 h-3.5 text-peach shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 5v14"/>
+              <path d="m19 12-7 7-7-7"/>
+            </svg>
+          </button>
+        </div>
       </section>
 
       <!-- =====================================
@@ -844,6 +873,20 @@
         Developed by Nash Studio 2026
       </p>
     </footer>
+
+    <!-- Floating Icon WhatsApp Minimalis Kanan Bawah -->
+    <div class="fixed bottom-5 right-5 z-40">
+      <button type="button"
+              data-open-wa
+              aria-label="Chat WhatsApp"
+              class="relative w-12 h-12 sm:w-13 sm:h-13 rounded-full bg-cardSurface/95 hover:bg-cardBorder border border-peach/50 text-peach flex items-center justify-center shadow-[0_10px_28px_rgba(0,0,0,0.55)] active:scale-95 transition-all duration-150 cursor-pointer">
+        <span class="wa-float-ring" aria-hidden="true"></span>
+        <span class="wa-float-ring wa-float-ring-delay" aria-hidden="true"></span>
+        <svg class="w-6 h-6 relative z-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+        </svg>
+      </button>
+    </div>
   </div>
 
   <!-- JavaScript Ringan: Accordion FAQ, Tombol Lihat Semua Style & Modal WhatsApp -->
@@ -978,8 +1021,7 @@
             if (waQuestionInput) waQuestionInput.focus();
             return;
           }
-          const message = 'Halo Admin, saya mau tanya tentang Kelas Bikin Video Animasi Otomatis:\n\n' + text;
-          const waUrl = 'https://wa.me/6285640366256?text=' + encodeURIComponent(message);
+          const waUrl = 'https://wa.me/6281231938193?text=' + encodeURIComponent(text);
           window.open(waUrl, '_blank', 'noopener,noreferrer');
           if (waQuestionInput) waQuestionInput.value = '';
           closeModal();
