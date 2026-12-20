@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>Kelas Bikin Video Animasi Otomatis | Modal HP &amp; Claude Gratisan</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            bgBase: '#0C0C0E',
+            cardSurface: '#1E1E24',
+            cardBorder: '#2E2E37',
+            accentCard: '#181210',
+            accentBorder: '#4A2F24',
+            recessed: '#111115',
+            recessedBorder: '#2D2D36',
+            peach: '#E38F65',
+            peachHover: '#EDA078',
+            textMain: '#F2EFE9',
+            textBody: '#C4C0BA',
+            textMuted: '#8E8B86',
+            textDark: '#1A1412',
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    html, body {
+      background-color: #0C0C0E;
+      color: #F2EFE9;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Efek cahaya radial terakota hangat di belakang hero */
+    .hero-glow {
+      background: radial-gradient(ellipse 85% 60% at 50% 0%, rgba(168, 86, 48, 0.28) 0%, rgba(62, 34, 22, 0.16) 45%, rgba(12, 12, 14, 0) 78%);
+    }
+
+    /* Transisi halus accordion FAQ */
+    .faq-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.25s ease, opacity 0.25s ease;
+      opacity: 0;
+    }
+    .faq-item[data-open="true"] .faq-content {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+    .faq-inner {
+      overflow: hidden;
+    }
+
+    /* Animasi gerak tipis mulus saat kartu Instagram diklik */
+    @keyframes gentleNudgeLeft {
+      0% { transform: rotate(-6deg) translateY(0) scale(1); }
+      40% { transform: rotate(-2deg) translateY(-6px) scale(1.03); }
+      75% { transform: rotate(-7deg) translateY(-2px) scale(1.01); }
+      100% { transform: rotate(-6deg) translateY(0) scale(1); }
+    }
+    @keyframes gentleNudgeRight {
+      0% { transform: rotate(6deg) translateY(0) scale(1); }
+      40% { transform: rotate(2deg) translateY(-6px) scale(1.03); }
+      75% { transform: rotate(7deg) translateY(-2px) scale(1.01); }
+      100% { transform: rotate(6deg) translateY(0) scale(1); }
+    }
+    .ig-card-left.is-nudging {
+      animation: gentleNudgeLeft 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .ig-card-right.is-nudging {
+      animation: gentleNudgeRight 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Animasi melayang halus untuk logo Gemini & Claude di samping judul Hero */
+    @keyframes floatSlowLeft {
+      0%, 100% { transform: translateY(0) rotate(-6deg); }
+      50% { transform: translateY(-7px) rotate(-2deg); }
+    }
+    @keyframes floatSlowRight {
+      0%, 100% { transform: translateY(0) rotate(6deg); }
+      50% { transform: translateY(-7px) rotate(2deg); }
+    }
+    .float-logo-left {
+      animation: floatSlowLeft 4.2s ease-in-out infinite;
+    }
+    .float-logo-right {
+      animation: floatSlowRight 4.6s ease-in-out infinite;
+      animation-delay: 0.6s;
+    }
+
+    /* Kursor kedip tipis untuk efek mengetik */
+    @keyframes cursorBlink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    .typing-cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1em;
+      background-color: #E38F65;
+      vertical-align: -0.15em;
+      margin-left: 2px;
+      animation: cursorBlink 0.75s infinite;
+    }
+
+    /* Efek stabilo oranye bergerak dari kiri ke kanan, terhapus, lalu berulang */
+    @keyframes stabiloSweep {
+      0% { background-size: 0% 100%; background-position: left center; }
+      30% { background-size: 100% 100%; background-position: left center; }
+      65% { background-size: 100% 100%; background-position: right center; }
+      92% { background-size: 0% 100%; background-position: right center; }
+      100% { background-size: 0% 100%; background-position: left center; }
+    }
+    .stabilo-text {
+      background-image: linear-gradient(transparent 10%, rgba(227, 143, 101, 0.42) 10%, rgba(227, 143, 101, 0.42) 92%, transparent 92%);
+      background-repeat: no-repeat;
+      background-size: 0% 100%;
+      background-position: left center;
+      padding: 0 4px;
+      border-radius: 4px;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+      animation: stabiloSweep 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+  </style>
+</head>
+<body class="bg-bgBase text-textMain min-h-screen antialiased selection:bg-peach/30 selection:text-textMain">
+
+  <!-- Wrapper Utama Satu Kolom Ramah Mobile -->
+  <div class="relative w-full overflow-x-clip">
+    <!-- Glow Latar Hero -->
+    <div class="hero-glow pointer-events-none absolute inset-x-0 top-0 h-[560px]" aria-hidden="true"></div>
+
+    <main class="relative z-10 w-full max-w-[520px] mx-auto px-5 pt-14 pb-12 sm:pt-20 sm:pb-16">
+
+      <!-- =====================================
+           1. HERO SECTION
+           ===================================== -->
+      <section class="text-center mb-14 sm:mb-16">
+        <p class="font-mono text-[12px] sm:text-[13px] tracking-[0.06em] text-textMuted mb-5">
+          Kelas Bimbingan
+        </p>
+
+        <div class="relative inline-block w-full max-w-[460px] mx-auto mb-6">
+          <!-- Logo Gemini (Kiri) -->
+          <img src="https://drive.google.com/thumbnail?id=1nnmBJS5uzA2MTzpY8HyXHBMpFi1Y8nrR&sz=w240"
+               alt="Logo Gemini"
+               loading="eager"
+               onerror="this.style.display='none';"
+               class="float-logo-left pointer-events-none select-none absolute -left-1 sm:-left-6 top-6 sm:top-8 w-9 h-9 sm:w-12 sm:h-12 object-contain opacity-90 drop-shadow-[0_6px_16px_rgba(0,0,0,0.45)]" />
+
+          <!-- Logo Claude (Kanan) -->
+          <img src="https://drive.google.com/thumbnail?id=1vkDDfls_Vw2M9u7XWuPQeg_9fnDRmhUd&sz=w240"
+               alt="Logo Claude"
+               loading="eager"
+               onerror="this.style.display='none';"
+               class="float-logo-right pointer-events-none select-none absolute -right-1 sm:-right-6 top-6 sm:top-8 w-9 h-9 sm:w-12 sm:h-12 object-contain opacity-90 drop-shadow-[0_6px_16px_rgba(0,0,0,0.45)]" />
+
+          <h1 class="text-[40px] sm:text-[50px] font-extrabold leading-[0.98] tracking-[-0.035em] text-textMain">
+            Bikin video<br />
+            animasi<br />
+            <span class="text-peach">otomatis di HP</span>
+          </h1>
+        </div>
+
+        <p class="text-[14.5px] sm:text-[15.5px] leading-[1.6] text-textBody max-w-[420px] mx-auto mb-8">
+          Tanpa ribet edit manual. Cukup masukkan konsepnya ke
+          <span class="stabilo-text font-semibold text-textMain">Claude gratisan</span>
+          di HP, biarkan AI bekerja, videomu jadi dalam &plusmn;10 menit.
+        </p>
+
+        <a href="https://lynk.id/naashh/89184e0r7pdz/checkout?type=detail&token=.eJyrVipILErMLVayUoqOVdJRKslMzk4tgXOTMlPiC4oyk1OBAgZAfmFJJZCfn6JkZaijVJxaXJwJZCqB9OWXJObAlcIFSvMySyD80pLceLhV1bVKtQA9XSbt.aydgkA.htZx-TYhNjxyl1nItPVvMnS6FDc"
+           target="_blank"
+           rel="noopener noreferrer"
+           class="inline-flex items-center justify-center gap-2.5 bg-peach hover:bg-peachHover active:scale-[0.98] text-textDark font-bold text-[15px] px-7 py-3.5 rounded-full transition-all duration-150 shadow-[0_8px_28px_rgba(227,143,101,0.22)]">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14"/>
+            <path d="m12 5 7 7-7 7"/>
+          </svg>
+          Ambil Akses Kelas
+        </a>
+      </section>
+
+      <!-- =====================================
+           2. SECTION AKSES & HARGA (Pengganti "The skill")
+           ===================================== -->
+      <section id="akses" class="mb-14 sm:mb-16">
+        <h2 class="text-[30px] sm:text-[34px] font-extrabold tracking-[-0.03em] leading-[1.1] text-textMain mb-3">
+          Akses kelas
+        </h2>
+        <p class="text-[14.5px] sm:text-[15px] leading-[1.6] text-textBody mb-5">
+          Cuma pakai HP dan Claude versi gratisan, kamu sudah bisa menghasilkan video animasi berkualitas tanpa perlu skill editing rumit.
+        </p>
+
+        <!-- Kartu Atas: Abu-abu Gelap (Harga & Checkout) -->
+        <div class="bg-cardSurface border border-cardBorder rounded-[18px] p-5 sm:p-6">
+          <div class="flex flex-wrap items-center gap-3.5 mb-4">
+            <a href="https://lynk.id/naashh/89184e0r7pdz/checkout?type=detail&token=.eJyrVipILErMLVayUoqOVdJRKslMzk4tgXOTMlPiC4oyk1OBAgZAfmFJJZCfn6JkZaijVJxaXJwJZCqB9OWXJObAlcIFSvMySyD80pLceLhV1bVKtQA9XSbt.aydgkA.htZx-TYhNjxyl1nItPVvMnS6FDc"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="inline-flex items-center justify-center gap-2 bg-peach hover:bg-peachHover active:scale-[0.98] text-textDark font-bold text-[14px] px-5 py-3 rounded-full transition-all duration-150">
+              Daftar Sekarang
+              <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M7 17 17 7"/>
+                <path d="M7 7h10v10"/>
+              </svg>
+            </a>
+            <div class="flex items-baseline gap-2">
+              <span class="font-mono text-[13px] text-textMuted line-through">Rp49.000</span>
+              <span class="font-mono text-[18px] font-bold text-textMain">Rp29.000</span>
+            </div>
+          </div>
+          <p class="text-[13.5px] sm:text-[14px] leading-[1.6] text-textBody">
+            Setelah checkout, seluruh materi dan panduan langsung aktif tanpa batas waktu.
+            <span class="font-bold text-peach"><span id="typingForever">Akses materi selamanya.</span><span class="typing-cursor" aria-hidden="true"></span></span>
+          </p>
+        </div>
+      </section>
+
+      <!-- =====================================
+           3. SECTION BENEFIT / MATERI (Pengganti "The guide")
+           ===================================== -->
+      <section id="benefit" class="mb-14 sm:mb-16">
+        <h2 class="text-[30px] sm:text-[34px] font-extrabold tracking-[-0.03em] leading-[1.1] text-textMain mb-3">
+          Yang kamu dapat
+        </h2>
+        <p class="text-[14.5px] sm:text-[15px] leading-[1.6] text-textBody mb-6">
+          Beberapa benefit yang kamu dapatkan:
+        </p>
+
+        <div class="space-y-4">
+          <!-- Item 1 -->
+          <div class="bg-cardSurface border border-cardBorder rounded-[18px] p-5 sm:p-6">
+            <div class="flex items-start gap-3.5 mb-3">
+              <span class="w-7 h-7 rounded-full bg-peach text-textDark font-mono font-bold text-[13px] flex items-center justify-center shrink-0 mt-0.5">
+                1
+              </span>
+              <h3 class="text-[16px] sm:text-[17px] font-bold text-textMain leading-[1.3]">
+                Akses Materi Selamanya (Panduan Lengkap dari Nol)
+              </h3>
+            </div>
+            <p class="text-[14px] leading-[1.6] text-textBody">
+              Panduan langkah demi langkah mulai dari cara memasang <strong class="text-textMain font-semibold">SKILL "pembuatan prompt otomatis"</strong> di Gemini, hingga alur produksi video otomatis di Claude gratisan lewat HP.
+            </p>
+          </div>
+
+          <!-- Item 2 -->
+          <div class="bg-cardSurface border border-cardBorder rounded-[18px] p-5 sm:p-6">
+            <div class="flex items-start gap-3.5 mb-3">
+              <span class="w-7 h-7 rounded-full bg-peach text-textDark font-mono font-bold text-[13px] flex items-center justify-center shrink-0 mt-0.5">
+                2
+              </span>
+              <h3 class="text-[16px] sm:text-[17px] font-bold text-textMain leading-[1.3]">
+                Free 10+ Style Visual Animasi Siap Pakai
+              </h3>
+            </div>
+            <p class="text-[14px] leading-[1.6] text-textBody">
+              Dapatkan lebih dari 10 variasi gaya visual (<strong class="text-textMain font-semibold">Dark Navy &amp; Gold</strong>, <strong class="text-textMain font-semibold">Minimalist Geometric Grid</strong>, <strong class="text-textMain font-semibold">Luminous Silhouette</strong>, <strong class="text-textMain font-semibold">Cartoon Expressive</strong>, dll) beserta prompt siap pakainya.
+            </p>
+          </div>
+
+          <!-- Item 3 -->
+          <div class="bg-cardSurface border border-cardBorder rounded-[18px] p-5 sm:p-6">
+            <div class="flex items-start gap-3.5 mb-3">
+              <span class="w-7 h-7 rounded-full bg-peach text-textDark font-mono font-bold text-[13px] flex items-center justify-center shrink-0 mt-0.5">
+                3
+              </span>
+              <h3 class="text-[16px] sm:text-[17px] font-bold text-textMain leading-[1.3]">
+                Akses Grup Diskusi, Bimbingan &amp; Sharing Karya
+              </h3>
+            </div>
+            <p class="text-[14px] leading-[1.6] text-textBody">
+              Bergabung di grup komunitas untuk tanya jawab, konsultasi kendala, update prompt gaya visual baru secara berkala, serta sharing karya antar member untuk saling bertukar inspirasi.
+            </p>
+          </div>
+
+          <!-- Item 4 -->
+          <div class="bg-cardSurface border border-cardBorder rounded-[18px] p-5 sm:p-6">
+            <div class="flex items-start gap-3.5 mb-3">
+              <span class="w-7 h-7 rounded-full bg-peach text-textDark font-mono font-bold text-[13px] flex items-center justify-center shrink-0 mt-0.5">
+                4
+              </span>
+              <h3 class="text-[16px] sm:text-[17px] font-bold text-textMain leading-[1.3]">
+                Panduan Penanganan Error
+              </h3>
+            </div>
+            <p class="text-[14px] leading-[1.6] text-textBody">
+              Semua kendala teknis yang sering muncul beserta solusi cepatnya sudah dirangkum dalam satu bab khusus agar proses belajarmu tidak terhambat.
+            </p>
+          </div>
+
+          <!-- Item 5 -->
+          <div class="bg-cardSurface border border-cardBorder rounded-[18px] p-5 sm:p-6">
+            <div class="flex items-start gap-3.5 mb-3">
+              <span class="w-7 h-7 rounded-full bg-peach text-textDark font-mono font-bold text-[13px] flex items-center justify-center shrink-0 mt-0.5">
+                5
+              </span>
+              <h3 class="text-[16px] sm:text-[17px] font-bold text-textMain leading-[1.3]">
+                Tips dan Trik
+              </h3>
+            </div>
+            <p class="text-[14px] leading-[1.6] text-textBody">
+              Memaksimalkan fitur gratis claude agar tidak cepat terkena limit.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================
+           4. GALERI CONTOH STYLE (Pengganti "Clips from the reel")
+           ===================================== -->
+      <section id="galeri" class="mb-14 sm:mb-16">
+        <h2 class="text-[30px] sm:text-[34px] font-extrabold tracking-[-0.03em] leading-[1.1] text-textMain mb-3">
+          Contoh gaya visual
+        </h2>
+
+        <p class="text-[14.5px] sm:text-[15px] leading-[1.6] text-textBody mb-6">
+          100% hasil editan otomatis dari Claude gratisan lewat HP. Di dalam kelas kamu mendapat lebih dari 10 variasi gaya siap pakai.
+        </p>
+
+        <!-- Grid 2 Kolom Rasio 9:16 (6 Default + 4 Tersembunyi) -->
+        <div id="styleGrid" class="grid grid-cols-2 gap-3.5 sm:gap-4">
+          <!-- Slot 01 -->
+          <figure>
+            <div class="yt-card group relative aspect-[9/16] w-full rounded-[14px] overflow-hidden bg-black border border-cardBorder"
+                 data-yt-id="3hJs3tucPQ8"
+                 data-yt-title="Dark Navy &amp; Gold">
+              <button type="button"
+                      aria-label="Putar video Dark Navy &amp; Gold"
+                      class="w-full h-full block relative cursor-pointer focus:outline-none">
+                <img src="https://i.ytimg.com/vi/3hJs3tucPQ8/hqdefault.jpg"
+                     alt="Preview Dark Navy &amp; Gold"
+                     loading="lazy"
+                     onerror="this.onerror=null;this.src='https://placehold.co/360x640/111115/E38F65?text=Style+01';"
+                     class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
+                <div class="absolute inset-0 bg-black/25 group-hover:bg-black/15 transition-colors flex items-center justify-center">
+                  <span class="w-12 h-12 rounded-full bg-peach/95 group-hover:bg-peach text-textDark flex items-center justify-center shadow-[0_8px_24px_rgba(0,0,0,0.45)] transition-transform duration-200 group-hover:scale-110">
+                    <svg class="w-5 h-5 ml-0.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M8 5.14v14l11-7-11-7z"/>
+                    </svg>
+                  </span>
+                </div>
+              </button>
+            </div>
+            <figcaption class="mt-2.5 flex items-baseline gap-2">
+              <span class="font-mono text-[12px] font-semibold text-peach">01</span>
+              <span class="text-[13px] sm:text-[13.5px] font-semibold text-textMain leading-snug">Dark Navy &amp; Gold</span>
+            </figcaption>
+          </figure>
+
+          <!-- Slot 02 -->
+          <figure>
+            <div class="yt-card group relative aspect-[9/16] w-full rounded-[14px] overflow-hidden bg-black border border-cardBorder"
+                 data-yt-id="yPyynUkbg8Y"
+                 data-yt-title="Geometric Grid">
+              <button type="button"
+                      aria-label="Putar video Geometric Grid"
+                      class="w-full h-full block relative cursor-pointer focus:outline-none">
+                <img src="https://i.ytimg.com/vi/yPyynUkbg8Y/hqdefault.jpg"
+                     alt="Preview Geometric Grid"
+                     loading="lazy"
+                     onerror="this.onerror=null;this.src='https://placehold.co/360x640/111115/E38F65?text=Style+02';"
+                     class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
+                <div class="absolute inset-0 bg-black/25 group-hover:bg-black/15 transition-colors flex items-center justify-center">
+                  <span class="w-12 h-12 rounded-full bg-peach/95 group-hover:bg-peach text-textDark flex items-center justify-center shadow-[0_8px_24px_rgba(0,0,0,0.45)] transition-transform duration-200 group-hover:scale-110">
+                    <svg class="w-5 h-5 ml-0.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M8 5.14v14l11-7-11-7z"/>
+                    </svg>
+                  </span>
+                </div>
+              </button>
+            </div>
+            <figcaption class="mt-2.5 flex items-baseline gap-2">
+              <span class="font-mono text-[12px] font-semibold text-peach">02</span>
+              <span class="text-[13px] sm:text-[13.5px] font-semibold text-textMain leading-snug">Geometric Grid</span>
+            </figcaption>
+          </figure>
+
+          <!-- Slot 03 -->
+          <figure>
+            <div class="yt-card group relative aspect-[9/16] w-full rounded-[14px] overflow-hidden bg-black border border-cardBorder"
+                 data-yt-id="4vBppVZ0ny4"
+                 data-yt-title="Luminous Silhouette">
+              <button type="button"
+                      aria-label="Putar video Luminous Silhouette"
+                      class="w-full h-full block relative cursor-pointer focus:outline-none">
+                <img src="https://i.ytimg.com/vi/4vBppVZ0ny4/hqdefault.jpg"
+                     alt="Preview Luminous Silhouette"
+                     loading="lazy"
+                     onerror="this.onerror=null;this.src='https://placehold.co/360x640/111115/E38F65?text=Style+03';"
+                     class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
+                <div class="absolute inset-0 bg-black/25 group-hover:bg-black/15 transition-colors flex items-center justify-center">
+                  <span class="w-12 h-12 rounded-full bg-peach/95 group-hover:bg-peach text-textDark flex items-center justify-center shadow-[0_8px_24px_rgba(0,0,0,0.45)] transition-transform duration-200 group-hover:scale-110">
+                    <svg class="w-5 h-5 ml-0.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M8 5.14v14l11-7-11-7z"/>
+                    </svg>
+                  </span>
+                </div>
+              </button>
+            </div>
+            <figcaption class="mt-2.5 flex items-baseline gap-2">
+              <span class="font-mono text-[12px] font-semibold text-peach">03</span>
+              <span class="text-[13px] sm:text-[13.5px] font-semibold text-textMain leading-snug">Luminous Silhouette</span>
+            </figcaption>
+          </figure>
+
+          <!-- Slot 04 -->
+          <figure>
+            <div class="yt-card group relative aspect-[9/16] w-full rounded-[14px] overflow-hidden bg-black border border-cardBorder"
+                 data-yt-id="8vJvt5x2qWg"
+                 data-yt-title="Cartoon Expressive">
+              <button type="button"
+                      aria-label="Putar video Cartoon Expressive"
+                      class="w-full h-full block relative cursor-pointer focus:outline-none">
+                <img src="https://i.ytimg.com/vi/8vJvt5x2qWg/hqdefault.jpg"
+                     alt="Preview Cartoon Expressive"
+                     loading="lazy"
+                     onerror="this.onerror=null;this.src='https://placehold.co/360x640/111115/E38F65?text=Style+04';"
+                     class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
+                <div class="absolute inset-0 bg-black/25 group-hover:bg-black/15 transition-colors flex items-center justify-center">
+                  <span class="w-12 h-12 rounded-full bg-peach/95 group-hover:bg-peach text-textDark flex items-center justify-center shadow-[0_8px_24px_rgba(0,0,0,0.45)] transition-transform duration-200 group-hover:scale-110">
+                    <svg class="w-5 h-5 ml-0.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M8 5.14v14l11-7-11-7z"/>
+                    </svg>
+                  </span>
+                </div>
+              </button>
+            </div>
+            <figcaption class="mt-2.5 flex items-baseline gap-2">
+              <span class="font-mono text-[12px] font-semibold text-peach">04</span>
+              <span class="text-[13px] sm:text-[13.5px] font-semibold text-textMain leading-snug">Cartoon Expressive</span>
+            </figcaption>
+          </figure>
+
+          <!-- Slot 05 -->
+          <figure>
+            <div class="yt-card group relative aspect-[9/16] w-full rounded-[14px] overflow-hidden bg-black border border-cardBorder"
+                 data-yt-id="e5GORa1ZSI4"
+                 data-yt-title="Clean Editorial">
+              <button type="button"
+                      aria-label="Putar video Clean Editorial"
+                      class="w-full h-full block relative cursor-pointer focus:outline-none">
+                <img src="https://i.ytimg.com/vi/e5GORa1ZSI4/hqdefault.jpg"
+                     alt="Preview Clean Editorial"
+                     loading="lazy"
+                     onerror="this.onerror=null;this.src='https://placehold.co/360x640/111115/E38F65?text=Style+05';"
+                     class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
+                <div class="absolute inset-0 bg-black/25 group-hover:bg-black/15 transition-colors flex items-center justify-center">
+                  <span class="w-12 h-12 rounded-full bg-peach/95 group-hover:bg-peach text-textDark flex items-center justify-center shadow-[0_8px_24px_rgba(0,0,0,0.45)] transition-transform duration-200 group-hover:scale-110">
+                    <svg class="w-5 h-5 ml-0.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M8 5.14v14l11-7-11-7z"/>
+                    </svg>
+                  </span>
+                </div>
+              </button>
+            </div>
+            <figcaption class="mt-2.5 flex items-baseline gap-2">
+              <span class="font-mono text-[12px] font-semibold text-peach">05</span>
+              <span class="text-[13px] sm:text-[13.5px] font-semibold text-textMain leading-snug">Clean Editorial</span>
+            </figcaption>
+          </figure>
+
+          <!-- Slot 06 -->
+          <figure>
+            <div class="yt-card group relative aspect-[9/16] w-full rounded-[14px] overflow-hidden bg-black border border-cardBorder"
+                 data-yt-id="frLRVTedl3Y"
+                 data-yt-title="Paper Cutout">
+              <button type="button"
+                      aria-label="Putar video Paper Cutout"
+                      class="w-full h-full block relative cursor-pointer focus:outline-none">
+                <img src="https://i.ytimg.com/vi/frLRVTedl3Y/hqdefault.jpg"
+                     alt="Preview Paper Cutout"
+                     loading="lazy"
+                     onerror="this.onerror=null;this.src='https://placehold.co/360x640/111115/E38F65?text=Style+06';"
+                     class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
+                <div class="absolute inset-0 bg-black/25 group-hover:bg-black/15 transition-colors flex items-center justify-center">
+                  <span class="w-12 h-12 rounded-full bg-peach/95 group-hover:bg-peach text-textDark flex items-center justify-center shadow-[0_8px_24px_rgba(0,0,0,0.45)] transition-transform duration-200 group-hover:scale-110">
+                    <svg class="w-5 h-5 ml-0.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M8 5.14v14l11-7-11-7z"/>
+                    </svg>
+                  </span>
+                </div>
+              </button>
+            </div>
+            <figcaption class="mt-2.5 flex items-baseline gap-2">
+              <span class="font-mono text-[12px] font-semibold text-peach">06</span>
+              <span class="text-[13px] sm:text-[13.5px] font-semibold text-textMain leading-snug">Paper Cutout</span>
+            </figcaption>
+          </figure>
+
+          <!-- Slot 07 (Hidden by default) -->
+          <figure class="extra-style hidden">
+            <div class="yt-card group relative aspect-[9/16] w-full rounded-[14px] overflow-hidden bg-black border border-cardBorder"
+                 data-yt-id="A7fjFwmz2bQ"
+                 data-yt-title="Ink &amp; Wash">
+              <button type="button"
+                      aria-label="Putar video Ink &amp; Wash"
+                      class="w-full h-full block relative cursor-pointer focus:outline-none">
+                <img src="https://i.ytimg.com/vi/A7fjFwmz2bQ/hqdefault.jpg"
+                     alt="Preview Ink &amp; Wash"
+                     loading="lazy"
+                     onerror="this.onerror=null;this.src='https://placehold.co/360x640/111115/E38F65?text=Style+07';"
+                     class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
+                <div class="absolute inset-0 bg-black/25 group-hover:bg-black/15 transition-colors flex items-center justify-center">
+                  <span class="w-12 h-12 rounded-full bg-peach/95 group-hover:bg-peach text-textDark flex items-center justify-center shadow-[0_8px_24px_rgba(0,0,0,0.45)] transition-transform duration-200 group-hover:scale-110">
+                    <svg class="w-5 h-5 ml-0.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M8 5.14v14l11-7-11-7z"/>
+                    </svg>
+                  </span>
+                </div>
+              </button>
+            </div>
+            <figcaption class="mt-2.5 flex items-baseline gap-2">
+              <span class="font-mono text-[12px] font-semibold text-peach">07</span>
+              <span class="text-[13px] sm:text-[13.5px] font-semibold text-textMain leading-snug">Ink &amp; Wash</span>
+            </figcaption>
+          </figure>
+
+          <!-- Slot 08 (Hidden by default) -->
+          <figure class="extra-style hidden">
+            <div class="yt-card group relative aspect-[9/16] w-full rounded-[14px] overflow-hidden bg-black border border-cardBorder"
+                 data-yt-id="jklAUsmYC78"
+                 data-yt-title="Warm Minimal">
+              <button type="button"
+                      aria-label="Putar video Warm Minimal"
+                      class="w-full h-full block relative cursor-pointer focus:outline-none">
+                <img src="https://i.ytimg.com/vi/jklAUsmYC78/hqdefault.jpg"
+                     alt="Preview Warm Minimal"
+                     loading="lazy"
+                     onerror="this.onerror=null;this.src='https://placehold.co/360x640/111115/E38F65?text=Style+08';"
+                     class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
+                <div class="absolute inset-0 bg-black/25 group-hover:bg-black/15 transition-colors flex items-center justify-center">
+                  <span class="w-12 h-12 rounded-full bg-peach/95 group-hover:bg-peach text-textDark flex items-center justify-center shadow-[0_8px_24px_rgba(0,0,0,0.45)] transition-transform duration-200 group-hover:scale-110">
+                    <svg class="w-5 h-5 ml-0.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M8 5.14v14l11-7-11-7z"/>
+                    </svg>
+                  </span>
+                </div>
+              </button>
+            </div>
+            <figcaption class="mt-2.5 flex items-baseline gap-2">
+              <span class="font-mono text-[12px] font-semibold text-peach">08</span>
+              <span class="text-[13px] sm:text-[13.5px] font-semibold text-textMain leading-snug">Warm Minimal</span>
+            </figcaption>
+          </figure>
+
+          <!-- Slot 09 (Hidden by default) -->
+          <figure class="extra-style hidden">
+            <div class="yt-card group relative aspect-[9/16] w-full rounded-[14px] overflow-hidden bg-black border border-cardBorder"
+                 data-yt-id="bJYU1WsBySE"
+                 data-yt-title="Woodblock Art">
+              <button type="button"
+                      aria-label="Putar video Woodblock Art"
+                      class="w-full h-full block relative cursor-pointer focus:outline-none">
+                <img src="https://i.ytimg.com/vi/bJYU1WsBySE/hqdefault.jpg"
+                     alt="Preview Woodblock Art"
+                     loading="lazy"
+                     onerror="this.onerror=null;this.src='https://placehold.co/360x640/111115/E38F65?text=Style+09';"
+                     class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
+                <div class="absolute inset-0 bg-black/25 group-hover:bg-black/15 transition-colors flex items-center justify-center">
+                  <span class="w-12 h-12 rounded-full bg-peach/95 group-hover:bg-peach text-textDark flex items-center justify-center shadow-[0_8px_24px_rgba(0,0,0,0.45)] transition-transform duration-200 group-hover:scale-110">
+                    <svg class="w-5 h-5 ml-0.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M8 5.14v14l11-7-11-7z"/>
+                    </svg>
+                  </span>
+                </div>
+              </button>
+            </div>
+            <figcaption class="mt-2.5 flex items-baseline gap-2">
+              <span class="font-mono text-[12px] font-semibold text-peach">09</span>
+              <span class="text-[13px] sm:text-[13.5px] font-semibold text-textMain leading-snug">Woodblock Art</span>
+            </figcaption>
+          </figure>
+
+          <!-- Slot 10 (Hidden by default) -->
+          <figure class="extra-style hidden">
+            <div class="yt-card group relative aspect-[9/16] w-full rounded-[14px] overflow-hidden bg-black border border-cardBorder"
+                 data-yt-id="vIUAAnjy4GQ"
+                 data-yt-title="Storybook 2D">
+              <button type="button"
+                      aria-label="Putar video Storybook 2D"
+                      class="w-full h-full block relative cursor-pointer focus:outline-none">
+                <img src="https://i.ytimg.com/vi/vIUAAnjy4GQ/hqdefault.jpg"
+                     alt="Preview Storybook 2D"
+                     loading="lazy"
+                     onerror="this.onerror=null;this.src='https://placehold.co/360x640/111115/E38F65?text=Style+10';"
+                     class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
+                <div class="absolute inset-0 bg-black/25 group-hover:bg-black/15 transition-colors flex items-center justify-center">
+                  <span class="w-12 h-12 rounded-full bg-peach/95 group-hover:bg-peach text-textDark flex items-center justify-center shadow-[0_8px_24px_rgba(0,0,0,0.45)] transition-transform duration-200 group-hover:scale-110">
+                    <svg class="w-5 h-5 ml-0.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M8 5.14v14l11-7-11-7z"/>
+                    </svg>
+                  </span>
+                </div>
+              </button>
+            </div>
+            <figcaption class="mt-2.5 flex items-baseline gap-2">
+              <span class="font-mono text-[12px] font-semibold text-peach">10</span>
+              <span class="text-[13px] sm:text-[13.5px] font-semibold text-textMain leading-snug">Storybook 2D</span>
+            </figcaption>
+          </figure>
+        </div>
+
+        <div class="mt-6 text-center">
+          <button type="button"
+                  id="toggleStylesBtn"
+                  class="inline-flex items-center justify-center bg-cardSurface hover:bg-cardBorder/60 border border-cardBorder text-textMain font-semibold text-[14px] px-6 py-2.5 rounded-full transition-colors cursor-pointer">
+            Lihat semua style
+          </button>
+        </div>
+      </section>
+
+      <!-- =====================================
+           4B. SECTION CONTOH AKUN INSTAGRAM
+           ===================================== -->
+      <section id="akun" class="mb-14 sm:mb-16 overflow-x-clip">
+        <h2 class="text-[30px] sm:text-[34px] font-extrabold tracking-[-0.03em] leading-[1.1] text-textMain mb-3">
+          Lihat juga di Instagram
+        </h2>
+        <p class="text-[14.5px] sm:text-[15px] leading-[1.6] text-textBody mb-8">
+          Contoh video animasi otomatis lainnya juga bisa kamu lihat langsung di 2 akun ini:
+          <a href="https://instagram.com/nashrulloh.nash" target="_blank" rel="noopener noreferrer" class="text-peach font-semibold hover:underline">@nashrulloh.nash</a>
+          dan
+          <a href="https://instagram.com/rumah.sakinahku" target="_blank" rel="noopener noreferrer" class="text-peach font-semibold hover:underline">@rumah.sakinahku</a>.
+        </p>
+
+        <!-- Dua Kartu Profil Miring Berdampingan Rapi (Foto Google Drive, animasi klik tanpa link) -->
+        <div class="relative flex items-center justify-center gap-0 sm:gap-2 py-4 px-1">
+          <!-- Kartu Kiri: @nashrulloh.nash -->
+          <button type="button"
+                  data-ig-card
+                  aria-label="Preview profil Instagram @nashrulloh.nash"
+                  class="ig-card-left group relative w-[52%] max-w-[235px] -mr-4 sm:-mr-3 -rotate-6 hover:z-20 transition-shadow duration-300 ease-out bg-[#0A0A0D] border border-cardBorder rounded-[20px] overflow-hidden shadow-[0_18px_40px_rgba(0,0,0,0.65)] z-10 cursor-pointer focus:outline-none">
+            <img src="https://drive.google.com/thumbnail?id=1auri-HWYnansQS4-sF6bm-Qxdkioxvo2&sz=w1000"
+                 alt="Screenshot profil Instagram @nashrulloh.nash"
+                 loading="lazy"
+                 onerror="this.onerror=null;this.src='https://placehold.co/450x960/0A0A0D/E38F65?text=%40nashrulloh.nash';"
+                 class="w-full h-auto block object-cover pointer-events-none select-none" />
+          </button>
+
+          <!-- Kartu Kanan: @rumah.sakinahku -->
+          <button type="button"
+                  data-ig-card
+                  aria-label="Preview profil Instagram @rumah.sakinahku"
+                  class="ig-card-right group relative w-[52%] max-w-[235px] -ml-4 sm:-ml-3 mt-5 rotate-6 hover:z-20 transition-shadow duration-300 ease-out bg-[#0A0A0D] border border-accentBorder rounded-[20px] overflow-hidden shadow-[0_18px_40px_rgba(0,0,0,0.65)] z-10 cursor-pointer focus:outline-none">
+            <img src="https://drive.google.com/thumbnail?id=1qZOqDshzaiyKnt_qAATFyksglxCA-6si&sz=w1000"
+                 alt="Screenshot profil Instagram @rumah.sakinahku"
+                 loading="lazy"
+                 onerror="this.onerror=null;this.src='https://placehold.co/450x960/0A0A0D/E38F65?text=%40rumah.sakinahku';"
+                 class="w-full h-auto block object-cover pointer-events-none select-none" />
+          </button>
+        </div>
+      </section>
+
+      <!-- =====================================
+           5. FAQ ACCORDION (Pengganti "Questions")
+           ===================================== -->
+      <section id="faq" class="mb-14 sm:mb-16">
+        <h2 class="text-[30px] sm:text-[34px] font-extrabold tracking-[-0.03em] leading-[1.1] text-textMain mb-4">
+          Pertanyaan umum
+        </h2>
+
+        <div class="divide-y divide-[#26262C] border-b border-[#26262C]">
+          <!-- FAQ 1 -->
+          <div class="faq-item py-4" data-open="false">
+            <button type="button" class="faq-trigger flex items-center justify-between gap-4 w-full text-left cursor-pointer">
+              <span class="text-[15.5px] sm:text-[16px] font-bold text-textMain">Apakah produk ini cocok untuk pemula?</span>
+              <span class="faq-icon font-mono text-[20px] text-peach leading-none shrink-0">+</span>
+            </button>
+            <div class="faq-content">
+              <div class="faq-inner">
+                <p class="pt-3 text-[14px] leading-[1.6] text-textBody">
+                  Sangat cocok. Kelas ini dirancang khusus untuk konten kreator faceless, affiliate, guru, pelaku UMKM, maupun pemula total yang ingin memproduksi video animasi berkualitas hanya bermodalkan HP tanpa pusing mengedit manual.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- FAQ 2 -->
+          <div class="faq-item py-4" data-open="false">
+            <button type="button" class="faq-trigger flex items-center justify-between gap-4 w-full text-left cursor-pointer">
+              <span class="text-[15.5px] sm:text-[16px] font-bold text-textMain">Benarkah cukup modal HP &amp; Claude gratisan?</span>
+              <span class="faq-icon font-mono text-[20px] text-peach leading-none shrink-0">+</span>
+            </button>
+            <div class="faq-content">
+              <div class="faq-inner">
+                <p class="pt-3 text-[14px] leading-[1.6] text-textBody">
+                  Ya, seluruh alur kerja diajarkan memakai HP dan akun Claude versi gratis. Di dalam materi juga ada tips dan trik agar tidak cepat terkena limit penggunaan gratis.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- FAQ 3 -->
+          <div class="faq-item py-4" data-open="false">
+            <button type="button" class="faq-trigger flex items-center justify-between gap-4 w-full text-left cursor-pointer">
+              <span class="text-[15.5px] sm:text-[16px] font-bold text-textMain">Bagaimana jika saya mengalami error saat praktik?</span>
+              <span class="faq-icon font-mono text-[20px] text-peach leading-none shrink-0">+</span>
+            </button>
+            <div class="faq-content">
+              <div class="faq-inner">
+                <p class="pt-3 text-[14px] leading-[1.6] text-textBody">
+                  Kamu mendapat bab khusus Panduan Penanganan Error sekaligus akses grup diskusi &amp; bimbingan. Tanyakan saja kendalamu di grup, kami akan bantu sampai videomu berhasil dirender.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- FAQ 4 -->
+          <div class="faq-item py-4" data-open="false">
+            <button type="button" class="faq-trigger flex items-center justify-between gap-4 w-full text-left cursor-pointer">
+              <span class="text-[15.5px] sm:text-[16px] font-bold text-textMain">Apakah akses materinya selamanya?</span>
+              <span class="faq-icon font-mono text-[20px] text-peach leading-none shrink-0">+</span>
+            </button>
+            <div class="faq-content">
+              <div class="faq-inner">
+                <p class="pt-3 text-[14px] leading-[1.6] text-textBody">
+                  Benar. Sekali daftar dengan harga promo Rp29.000, kamu mendapatkan akses materi selamanya beserta update prompt gaya visual baru di grup komunitas.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- FAQ 5 -->
+          <div class="faq-item py-4" data-open="false">
+            <button type="button" class="faq-trigger flex items-center justify-between gap-4 w-full text-left cursor-pointer">
+              <span class="text-[15.5px] sm:text-[16px] font-bold text-textMain">Bagaimana cara mendapatkan akses setelah bayar?</span>
+              <span class="faq-icon font-mono text-[20px] text-peach leading-none shrink-0">+</span>
+            </button>
+            <div class="faq-content">
+              <div class="faq-inner">
+                <p class="pt-3 text-[14px] leading-[1.6] text-textBody">
+                  Klik tombol daftar menuju halaman Lynk.id. Setelah pembayaran selesai, seluruh link panduan, prompt style, dan undangan grup komunitas langsung bisa kamu akses.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================
+           6. KARTU PENUTUP CTA
+           ===================================== -->
+      <section class="bg-cardSurface border border-cardBorder rounded-[20px] p-6 sm:p-7">
+        <h2 class="text-[26px] sm:text-[30px] font-extrabold tracking-[-0.03em] leading-[1.12] text-textMain mb-3">
+          Mulai bikin video pertamamu hari ini
+        </h2>
+        <p class="text-[14px] sm:text-[14.5px] leading-[1.6] text-textBody mb-5">
+          Ambil akses kelas selamanya selagi masih harga promo <strong class="text-textMain">Rp29.000</strong> (normal <span class="line-through text-textMuted">Rp49.000</span>). Sudah termasuk 10+ style siap pakai dan grup bimbingan.
+        </p>
+
+        <a href="https://lynk.id/naashh/89184e0r7pdz/checkout?type=detail&token=.eJyrVipILErMLVayUoqOVdJRKslMzk4tgXOTMlPiC4oyk1OBAgZAfmFJJZCfn6JkZaijVJxaXJwJZCqB9OWXJObAlcIFSvMySyD80pLceLhV1bVKtQA9XSbt.aydgkA.htZx-TYhNjxyl1nItPVvMnS6FDc"
+           target="_blank"
+           rel="noopener noreferrer"
+           class="flex items-center justify-center gap-2 w-full bg-peach hover:bg-peachHover active:scale-[0.99] text-textDark font-bold text-[15px] py-3.5 px-6 rounded-full transition-all duration-150 shadow-[0_8px_24px_rgba(227,143,101,0.2)] mb-3.5">
+          Daftar via Lynk.id Sekarang
+        </a>
+
+        <p class="text-[12px] text-textMuted text-center leading-[1.5]">
+          Masih ragu?
+          <button type="button"
+                  data-open-wa
+                  class="text-peach underline underline-offset-2 hover:text-peachHover cursor-pointer">
+            Chat WhatsApp
+          </button>
+        </p>
+      </section>
+
+    </main>
+
+    <!-- =====================================
+         POPUP MODAL PERTANYAAN WHATSAPP
+         ===================================== -->
+    <div id="waModal"
+         class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm px-5"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="waModalTitle">
+      <div class="w-full max-w-[420px] bg-cardSurface border border-cardBorder rounded-[20px] p-5 sm:p-6 shadow-[0_24px_60px_rgba(0,0,0,0.75)]">
+        <div class="flex items-start justify-between gap-3 mb-2">
+          <h3 id="waModalTitle" class="text-[19px] font-bold text-textMain tracking-[-0.02em]">
+            Tulis pertanyaanmu
+          </h3>
+          <button type="button"
+                  id="closeWaModal"
+                  aria-label="Tutup popup"
+                  class="w-8 h-8 rounded-full bg-recessed border border-recessedBorder text-textMuted hover:text-textMain flex items-center justify-center transition-colors cursor-pointer shrink-0">
+            &times;
+          </button>
+        </div>
+        <p class="text-[13.5px] leading-[1.55] text-textBody mb-4">
+          Tulis pertanyaan seputar kelas di bawah ini. Saat dikirim, pesanmu akan langsung masuk ke WhatsApp admin.
+        </p>
+
+        <form id="waForm">
+          <label for="waQuestionInput" class="sr-only">Pertanyaan Anda</label>
+          <textarea id="waQuestionInput"
+                    rows="4"
+                    placeholder="Contoh: Kak, apakah benar bisa dipakai di HP Android RAM 4GB?"
+                    class="w-full bg-recessed border border-recessedBorder focus:border-peach focus:outline-none rounded-[12px] p-3.5 text-[14px] text-textMain placeholder:text-textMuted/70 resize-none mb-2"></textarea>
+          <p id="waErrorText" class="hidden text-[12px] text-peach mb-3">
+            Silakan isi pertanyaanmu terlebih dahulu.
+          </p>
+
+          <div class="flex items-center gap-2.5 mt-2">
+            <button type="button"
+                    id="cancelWaModal"
+                    class="flex-1 bg-recessed hover:bg-cardBorder/60 border border-recessedBorder text-textBody font-semibold text-[14px] py-3 rounded-full transition-colors cursor-pointer">
+              Batal
+            </button>
+            <button type="submit"
+                    class="flex-[1.6] bg-peach hover:bg-peachHover active:scale-[0.99] text-textDark font-bold text-[14px] py-3 rounded-full transition-all duration-150 cursor-pointer">
+              Kirim ke WhatsApp
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- =====================================
+         7. FOOTER
+         ===================================== -->
+    <footer class="border-t border-[#1F1F24] py-7 px-5 text-center">
+      <p class="text-[12.5px] text-textMuted">
+        Developed by Nash Studio 2026
+      </p>
+    </footer>
+  </div>
+
+  <!-- JavaScript Ringan: Accordion FAQ, Tombol Lihat Semua Style & Modal WhatsApp -->
+  <script>
+    (function () {
+      // Smooth scroll presisi ke tengah section "Contoh gaya visual"
+      const scrollToGalleryBtn = document.getElementById('scrollToGalleryBtn');
+      const gallerySection = document.getElementById('galeri');
+      if (scrollToGalleryBtn && gallerySection) {
+        scrollToGalleryBtn.addEventListener('click', function () {
+          const rect = gallerySection.getBoundingClientRect();
+          const absoluteTop = rect.top + window.pageYOffset;
+          const targetY = absoluteTop - Math.max(24, (window.innerHeight - Math.min(rect.height, window.innerHeight - 48)) / 2);
+          window.scrollTo({
+            top: Math.max(0, targetY),
+            behavior: 'smooth'
+          });
+        });
+      }
+
+      // Efek mengetik, hapus, dan ketik lagi pada "Akses materi selamanya."
+      const typingEl = document.getElementById('typingForever');
+      if (typingEl) {
+        const phrase = 'Akses materi selamanya.';
+        let charIndex = phrase.length;
+        let isDeleting = true;
+
+        function tickTyping() {
+          if (isDeleting) {
+            charIndex -= 1;
+            typingEl.textContent = phrase.slice(0, charIndex);
+            if (charIndex <= 0) {
+              isDeleting = false;
+              setTimeout(tickTyping, 320);
+            } else {
+              setTimeout(tickTyping, 38);
+            }
+          } else {
+            charIndex += 1;
+            typingEl.textContent = phrase.slice(0, charIndex);
+            if (charIndex >= phrase.length) {
+              isDeleting = true;
+              setTimeout(tickTyping, 950);
+            } else {
+              setTimeout(tickTyping, 62);
+            }
+          }
+        }
+
+        setTimeout(tickTyping, 900);
+      }
+
+      // Accordion FAQ
+      const faqItems = document.querySelectorAll('.faq-item');
+      faqItems.forEach(function (item) {
+        const trigger = item.querySelector('.faq-trigger');
+        const icon = item.querySelector('.faq-icon');
+        if (!trigger || !icon) return;
+
+        trigger.addEventListener('click', function () {
+          const isOpen = item.getAttribute('data-open') === 'true';
+          item.setAttribute('data-open', isOpen ? 'false' : 'true');
+          icon.textContent = isOpen ? '+' : '\u2212';
+        });
+      });
+
+      // Toggle Lihat Semua Style
+      const toggleStylesBtn = document.getElementById('toggleStylesBtn');
+      const extraStyles = document.querySelectorAll('.extra-style');
+      let stylesExpanded = false;
+
+      if (toggleStylesBtn && extraStyles.length > 0) {
+        toggleStylesBtn.addEventListener('click', function () {
+          stylesExpanded = !stylesExpanded;
+          extraStyles.forEach(function (el) {
+            el.classList.toggle('hidden', !stylesExpanded);
+          });
+          toggleStylesBtn.textContent = stylesExpanded ? 'Tampilkan lebih sedikit' : 'Lihat semua style';
+        });
+      }
+
+      // Popup Modal Pertanyaan WhatsApp
+      const waModal = document.getElementById('waModal');
+      const waForm = document.getElementById('waForm');
+      const waQuestionInput = document.getElementById('waQuestionInput');
+      const waErrorText = document.getElementById('waErrorText');
+      const closeWaModal = document.getElementById('closeWaModal');
+      const cancelWaModal = document.getElementById('cancelWaModal');
+      const waOpenButtons = document.querySelectorAll('[data-open-wa]');
+
+      function openModal() {
+        if (!waModal) return;
+        waModal.classList.remove('hidden');
+        waModal.classList.add('flex');
+        if (waErrorText) waErrorText.classList.add('hidden');
+        setTimeout(function () {
+          if (waQuestionInput) waQuestionInput.focus();
+        }, 50);
+      }
+
+      function closeModal() {
+        if (!waModal) return;
+        waModal.classList.add('hidden');
+        waModal.classList.remove('flex');
+      }
+
+      waOpenButtons.forEach(function (btn) {
+        btn.addEventListener('click', openModal);
+      });
+
+      if (closeWaModal) closeWaModal.addEventListener('click', closeModal);
+      if (cancelWaModal) cancelWaModal.addEventListener('click', closeModal);
+
+      if (waModal) {
+        waModal.addEventListener('click', function (e) {
+          if (e.target === waModal) closeModal();
+        });
+      }
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && waModal && !waModal.classList.contains('hidden')) {
+          closeModal();
+        }
+      });
+
+      if (waForm) {
+        waForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          const text = waQuestionInput ? waQuestionInput.value.trim() : '';
+          if (!text) {
+            if (waErrorText) waErrorText.classList.remove('hidden');
+            if (waQuestionInput) waQuestionInput.focus();
+            return;
+          }
+          const message = 'Halo Admin, saya mau tanya tentang Kelas Bikin Video Animasi Otomatis:\n\n' + text;
+          const waUrl = 'https://wa.me/6285640366256?text=' + encodeURIComponent(message);
+          window.open(waUrl, '_blank', 'noopener,noreferrer');
+          if (waQuestionInput) waQuestionInput.value = '';
+          closeModal();
+        });
+      }
+
+      // Animasi gerak tipis mulus saat foto profil Instagram diklik
+      const igCards = document.querySelectorAll('[data-ig-card]');
+      igCards.forEach(function (card) {
+        card.addEventListener('click', function () {
+          card.classList.remove('is-nudging');
+          void card.offsetWidth;
+          card.classList.add('is-nudging');
+        });
+        card.addEventListener('animationend', function () {
+          card.classList.remove('is-nudging');
+        });
+      });
+
+      // Click-to-play YouTube embed langsung di dalam kartu
+      const ytCards = document.querySelectorAll('.yt-card');
+      ytCards.forEach(function (card) {
+        const btn = card.querySelector('button');
+        const videoId = card.getAttribute('data-yt-id');
+        const title = card.getAttribute('data-yt-title') || 'Video Preview';
+        if (!btn || !videoId) return;
+
+        btn.addEventListener('click', function () {
+          const originParam = (window.location && /^https?:/.test(window.location.protocol))
+            ? '&origin=' + encodeURIComponent(window.location.origin)
+            : '';
+          const iframe = document.createElement('iframe');
+          iframe.src = 'https://www.youtube.com/embed/' + videoId + '?autoplay=1&rel=0&playsinline=1&modestbranding=1' + originParam;
+          iframe.title = title;
+          iframe.className = 'w-full h-full border-0';
+          iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
+          iframe.setAttribute('allowfullscreen', '');
+          iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+          card.innerHTML = '';
+          card.appendChild(iframe);
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
